@@ -1,0 +1,28 @@
+{
+  "entities": {
+    "JewelryItem": {
+      "title": "Jewelry Item",
+      "description": "A luxury jewelry item in the showroom",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "The name of the jewelry piece" },
+        "category": { "type": "string", "enum": ["Rings", "Necklaces", "Bracelets", "Earrings", "Chains"], "description": "The type of jewelry" },
+        "gender": { "type": "string", "enum": ["Male", "Female", "Unisex"], "description": "Target gender" },
+        "subCategory": { "type": "string", "enum": ["Choko", "Handmade", "Plain", "Design", "Heavy"], "description": "Specific type within category" },
+        "weight": { "type": "string", "description": "Weight in grams" },
+        "imageUrl": { "type": "string", "description": "The URL to the main (enhanced) image" },
+        "originalImageUrl": { "type": "string", "description": "The URL to the original uploaded image" },
+        "enhancedImageUrl": { "type": "string", "description": "The URL to the AI enhanced (clean) version" },
+        "description": { "type": "string", "description": "AI-generated or owner-added description" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp of creation" }
+      },
+      "required": ["name", "category", "weight", "imageUrl", "createdAt"]
+    }
+  },
+  "firestore": {
+    "items": {
+      "schema": "JewelryItem",
+      "description": "Collection of luxury jewelry items showcased in the showroom"
+    }
+  }
+}

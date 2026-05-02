@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #1a1a1a;
+  --color-secondary: #f5f2ed;
+  --color-gold: #c5a059;
+  --color-gold-light: #e6d5b8;
+  
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-serif: "Cormorant Garamond", serif;
+  --font-display: "Montserrat", sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-secondary text-primary font-sans antialiased;
+  }
+}
+
+.luxury-gradient {
+  background: radial-gradient(circle at 50% 50%, #fefcfb 0%, #f5f2ed 100%);
+}
+
+.gold-border {
+  border: 1px solid rgba(197, 160, 89, 0.3);
+}
+
+.gold-button {
+  @apply bg-gold text-white px-8 py-3 rounded-none transition-all duration-300 hover:bg-primary uppercase tracking-widest text-[10px] font-medium;
+}
+
+.glass-panel {
+  @apply backdrop-blur-md bg-white/40 border border-white/20;
+}

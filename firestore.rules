@@ -1,0 +1,68 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // HELPERS
+    // -------------------------------------------------------------------------
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      // The user provided their email in metadata. In a real app, this would be a check against an 'admins' collection.
+      // For this showroom, we'll allow the specific user email or check a hidden admins collection.
+      return isSignedIn() && (
+        request.auth.token.email == 'manyadhammani123@gmail.com' && request.auth.token.email_verified == true
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation Blueprint for JewelryItem
+    function isValidJewelryItem(data) {
+      return data.keys().hasAll(['name', 'category', 'weight', 'imageUrl', 'createdAt']) &&
+             data.keys().size() <= 11 && // name, category, weight, imageUrl, createdAt + gender, subCategory, originalImageUrl, enhancedImageUrl, description
+             data.name is string && data.name.size() > 0 && data.name.size() <= 200 &&
+             data.category in ['Rings', 'Necklaces', 'Bracelets', 'Earrings', 'Chains'] &&
+             (data.get('gender', 'Unisex') in ['Male', 'Female', 'Unisex']) &&
+             data.weight is string && data.weight.size() > 0 && data.weight.size() <= 100 &&
+             data.imageUrl is string && data.imageUrl.size() <= 1048576 && // Allow up to 1MB for base64
+             data.createdAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // COLLECTIONS
+    // -------------------------------------------------------------------------
+
+    match /items/{itemId} {
+      // Public Read
+      allow get, list: if true;
+
+      // Admin Write
+      allow create: if isAdmin() && isValidJewelryItem(incoming()) && incoming().createdAt == request.time;
+      
+      allow update: if isAdmin() && isValidJewelryItem(incoming()) && (
+        // Simple update: any change to metadata
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'category', 'gender', 'subCategory', 'weight', 'imageUrl', 'originalImageUrl', 'enhancedImageUrl', 'description'])
+      );
+
+      allow delete: if isAdmin();
+    }
+  }
+}
